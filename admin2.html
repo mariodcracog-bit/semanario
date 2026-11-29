@@ -56,6 +56,8 @@ if(r2.ok){document.getElementById('msg').innerText='¡BORRADO!';location.reload(
 </script>
   <hr>
 <h2>PARA BORRAR</h2>
+  <button onclick="location.reload()">Cargar noticias</button>
+  
 <div id="lista">Cargando...</div>
   <script>
     fetch('noticias.json').then(r=>r.json()).then(n=>{
