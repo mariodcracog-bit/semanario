@@ -50,7 +50,7 @@ if(r2.ok){document.getElementById('msg').innerText='¡LISTO! Ya quedó guardado 
     fetch('noticias.json').then(r=>r.json()).then(n=>{
       let h='';
 for(let x of n){
-  h+='<div><b>'+x.titulo+'</b><br>'+x.texto+'</div><hr>';
+  h+='<div><b>'+x.titulo+'</b><br>'+x.texto+'<br><button onclick="borrar('+x.id+')">Borrar</button></div><hr>';
 }
      document.getElementById('lista').innerHTML=h; 
      }); 
