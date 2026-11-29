@@ -40,7 +40,18 @@ let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista,null,2))));
 let r2=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'Nueva noticia',content:contenido,sha:sha||undefined})});
 if(r2.ok){document.getElementById('msg').innerText='¡LISTO! Ya quedó guardado en la página, no se borra más.';}else{document.getElementById('msg').innerText='Error. Revisá que el token esté bien pegado.';}
 }
-
+async function borrar(i){
+if(!confirm('¿Borrar esta noticia?'))return;
+let t=document.getElementById('token').value.trim();
+if(!t){document.getElementById('msg').innerText='Pegá la clave primero';return;}
+let url='https://api.github.com/repos/mariodcracog-bit/semanario-reconquista/contents/noticias.json';
+let r=await fetch(url,{headers:{Authorization:'Bearer '+t}});
+let j=await r.json(); let sha=j.sha; let lista=JSON.parse(decodeURIComponent(escape(atob(j.content))));
+lista.splice(i,1);
+let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista))));
+let r2=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'borrar',content:contenido,sha:sha})});
+if(r2.ok){document.getElementById('msg').innerText='¡BORRADO!';location.reload();}
+  }
 
 </script>
   <hr>
@@ -49,8 +60,8 @@ if(r2.ok){document.getElementById('msg').innerText='¡LISTO! Ya quedó guardado 
   <script>
     fetch('noticias.json').then(r=>r.json()).then(n=>{
       let h='';
-for(let x of n){
-  h+='<div><b>'+x.titulo+'</b><br>'+x.texto+'<br><button onclick="borrar('+x.id+')">Borrar</button></div><hr>';
+for(let i=0;i<n.length;i++){let x=n[i];){
+  h+='<div><b>'+x.titulo+'</b><br>'+x.texto+'<br><button onclick="borrar('+i+')">Borrar</button></div><hr>';
 }
      document.getElementById('lista').innerHTML=h; 
      }); 
