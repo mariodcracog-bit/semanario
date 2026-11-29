@@ -1,11 +1,16 @@
 [
   {
     "titulo": "Prueba",
+    "cat": "Locales",
+    "texto": "Probando que anda el admin",
+    "fecha": "29/11/2026, 03:54:35"
+  },
+  {
+    "titulo": "Prueba",
     "cat": "Policiales",
     "texto": "Probando que no se borra",
     "fecha": "29/11/2026, 10:36:17"
   },
-
   {
     "titulo": "Prueba desde Rqta or recapture ",
     "texto": "Este es mi primer diario digital! ",
