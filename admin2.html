@@ -47,7 +47,14 @@ if(r2.ok){document.getElementById('msg').innerText='¡LISTO! Ya quedó guardado 
 <h2>PARA BORRAR</h2>
 <div id="lista">Cargando...</div>
   <script>
-var c=document.getElementById('token');
+    fetch('noticias.json').then(r=>r.json()).then(n=>{
+      let h='';
+for(let x of n){
+  h+='<div><b>'+x.titulo+'</b><br>'+x.texto+'</div><hr>';
+}
+     document.getElementById('lista').innerHTML=h; 
+     }); 
+      var c=document.getElementById('token');
 if(c){c.value=localStorage.getItem('token_semanario')||c.value;
 c.addEventListener('input',function(){localStorage.setItem('token_semanario',c.value);});}
   </script>
