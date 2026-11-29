@@ -41,5 +41,10 @@ let r2=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+t,'Content
 if(r2.ok){document.getElementById('msg').innerText='¡LISTO! Ya quedó guardado en la página, no se borra más.';}else{document.getElementById('msg').innerText='Error. Revisá que el token esté bien pegado.';}
 }
 </script>
+  <script>
+var c=document.getElementById('token');
+if(c){c.value=localStorage.getItem('token_semanario')||c.value;
+c.addEventListener('input',function(){localStorage.setItem('token_semanario',c.value);});}
+  </script>
 </body>
 </html>
