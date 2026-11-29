@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Semanario</title>
+<style>
+body{font-family:Arial;padding:15px;max-width:600px;margin:auto}
+input,select,textarea{width:100%;padding:10px;margin:5px 0 12px;box-sizing:border-box}
+button{background:#0a7a42;color:white;border:0;padding:12px;width:100%;font-size:17px;border-radius:8px}
+#msg{margin-top:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Admin Semanario</h1>
+<label>TOKEN (tu código ghp_ - no queda guardado en el archivo)</label>
+<input id="token" type="password" placeholder="Pegá acá tu token">
+<label>Título</label>
+<input id="titulo">
+<label>Categoría</label>
+<select id="cat"><option>Locales</option><option>Deportes</option><option>Policiales</option><option>Región</option></select>
+<label>Texto</label>
+<textarea id="texto" rows="6"></textarea>
+<button onclick="publicar()">PUBLICAR EN LA PÁGINA</button>
+<div id="msg"></div>
+<script>
+async function publicar(){
+let t=document.getElementById('token').value.trim();
+let titulo=document.getElementById('titulo').value.trim();
+let texto=document.getElementById('texto').value.trim();
+let cat=document.getElementById('cat').value;
+if(!t||!titulo||!texto){document.getElementById('msg').innerText='Falta token, título o texto';return;}
+document.getElementById('msg').innerText='Publicando... esperá';
+let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/noticias.json';
+let r=await fetch(url,{headers:{Authorization:'Bearer '+t}});
+let sha=''; let lista=[];
+if(r.ok){let j=await r.json(); sha=j.sha; lista=JSON.parse(atob(j.content.replace(/\n/g,'')));}
+lista.unshift({titulo:titulo,cat:cat,texto:texto,fecha:new Date().toLocaleString('es-AR')});
+let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista,null,2))));
+let r2=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'Nueva noticia',content:contenido,sha:sha||undefined})});
+if(r2.ok){document.getElementById('msg').innerText='¡LISTO! Ya quedó guardado en la página, no se borra más.';}else{document.getElementById('msg').innerText='Error. Revisá que el token esté bien pegado.';}
+}
+</script>
+</body>
+</html>
