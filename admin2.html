@@ -110,7 +110,7 @@ if(!h)h='No hay noticias';
 document.getElementById('lista').innerHTML=h;
 }
 </script>
-     
+  <script>   
       var c=document.getElementById('token');
 if(c){c.value=localStorage.getItem('token_semanario')||c.value;
 c.addEventListener('input',function(){localStorage.setItem('token_semanario',c.value);});}
