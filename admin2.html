@@ -109,6 +109,18 @@ for(let i=0;i<lista.length;i++){h+='<div><b>'+lista[i].titulo+'</b> <button oncl
 if(!h)h='No hay noticias';
 document.getElementById('lista').innerHTML=h;
 }
+  async function borrar(i){
+    let t=document.getElementById('token').value.trim();
+let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/noticias.json';
+let r=await fetch(url,{headers:{'Authorization':'token '+t}});
+let j=await r.json();
+let lista=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
+lista.splice(i,1);
+let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista,null,2))));
+await fetch(url,{method:'PUT',headers:{'Authorization':'token '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'Borrar noticia',content:contenido,sha:j.sha})});
+alert('Borrado');
+cargar();
+}
 </script>
   <script>   
       var c=document.getElementById('token');
