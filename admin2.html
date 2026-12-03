@@ -93,17 +93,24 @@ if(r2.ok){document.getElementById('msg').innerText='¡BORRADO!';location.reload(
 </script>
   <hr>
 <h2>PARA BORRAR</h2>
-  <button onclick="cargar()">Cargar noticias</button>
-  
-<div id="lista">Cargando...</div>
-  <script>
-    fetch('noticias.json').then(r=>r.json()).then(n=>{
-      let h='';
-for(let i=0;i<n.length;i++){let x=n[i];){
-  h+='<div><b>'+x.titulo+'</b><br>'+x.texto+'<br><button onclick="borrar('+i+')">Borrar</button></div><hr>';
+<button onclick="cargar()">Cargar noticias</button>
+<div id="lista">Tocá Cargar noticias</div>
+<script>
+async function cargar(){
+let t=document.getElementById('token').value.trim();
+if(!t){document.getElementById('lista').innerHTML='Falta token';return;}
+document.getElementById('lista').innerHTML='Cargando...';
+let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/noticias.json';
+let r=await fetch(url,{headers:{'Authorization':'token '+t}});
+let j=await r.json();
+let lista=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
+let h='';
+for(let i=0;i<lista.length;i++){h+='<div><b>'+lista[i].titulo+'</b> <button onclick="borrar('+i+')">Borrar</button></div><hr>';}
+if(!h)h='No hay noticias';
+document.getElementById('lista').innerHTML=h;
 }
-     document.getElementById('lista').innerHTML=h; 
-     }); 
+</script>
+     
       var c=document.getElementById('token');
 if(c){c.value=localStorage.getItem('token_semanario')||c.value;
 c.addEventListener('input',function(){localStorage.setItem('token_semanario',c.value);});}
