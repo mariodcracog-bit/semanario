@@ -180,5 +180,41 @@ let r2=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/cont
 if(r2.ok){alert("Borrado");cargarAlbumes();}
 }
 </script>
-</body>
+<script>
+// ARREGLO TOKEN - usa el campo de contraseña de arriba
+function getTokenReal(){let e=document.getElementById('token')||document.querySelector('input[type="password"]');return e?e.value.trim():'';}
+async function publicarAlbum(){
+let titulo=document.getElementById('tituloAlbum').value.trim();
+let texto=document.getElementById('textoAlbum').value.trim();
+let token=getTokenReal();
+if(!token){alert("Poné el token de arriba");return;}
+if(!titulo){alert("Poné el título");return;}
+if(!fotosBase64.length){alert("Elegí al menos 1 foto");return;}
+let res=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{headers:{Authorization:"token "+token}});
+let datos=[],sha=null;
+if(res.status!=404){let j=await res.json();datos=JSON.parse(atob(j.content.replace(/\n/g,'')));sha=j.sha;}
+datos.unshift({titulo:titulo,texto:texto,fotos:fotosBase64,fecha:new Date().toLocaleDateString('es-AR')});
+let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(datos,null,2))));
+let body={message:"Album",content:contenido,branch:"main"};if(sha)body.sha=sha;
+let r2=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{method:"PUT",headers:{Authorization:"token "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+if(r2.ok){alert("Álbum publicado");cargarAlbumes();}else alert("Error - foto muy grande, probá con una más chica");
+}
+async function cargarAlbumes(){
+let token=getTokenReal();
+let res=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{headers:{Authorization:"token "+token}});
+if(res.status==404){document.getElementById('listaAlbumes').innerHTML="No hay álbumes";return;}
+let j=await res.json();let datos=JSON.parse(atob(j.content.replace(/\n/g,'')));
+document.getElementById('listaAlbumes').innerHTML=datos.map((a,i)=>`<div style="background:white;max-width:800px;margin:12px auto;padding:15px;border-radius:8px"><h2>${a.titulo}</h2><p>${a.texto||''}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${a.fotos.map(f=>`<img src="${f}" style="width:100%;height:120px;object-fit:cover">`).join('')}</div><button onclick="borrarAlbum(${i})" style="background:#dc2626;color:white;border:none;padding:8px 12px;border-radius:6px;margin-top:8px">Borrar</button></div>`).join('');
+}
+async function borrarAlbum(i){
+if(!confirm("¿Borrar este álbum?"))return;
+let token=getTokenReal();
+let res=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{headers:{Authorization:"token "+token}});
+let j=await res.json();let datos=JSON.parse(atob(j.content.replace(/\n/g,'')));let sha=j.sha;
+datos.splice(i,1);
+let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(datos,null,2))));
+let r2=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{method:"PUT",headers:{Authorization:"token "+token,"Content-Type":"application/json"},body:JSON.stringify({message:"Borrar album",content:contenido,branch:"main",sha:sha})});
+if(r2.ok){alert("Borrado");cargarAlbumes();}
+}
+</script></body>
 </html>
