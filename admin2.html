@@ -17,8 +17,17 @@ button{background:#111;color:white;border:0;padding:12px;width:100%;font-size:17
 <button onclick="mostrarVideo()">🎥 VIDEO</button>
 <button onclick="mostrarNoticias()">📰 NOTICIAS</button>
 <button onclick="cambiarIdioma()">🌐 IDIOMA: ESPAÑOL / ENGLISH</button>
+  <button onclick="mostrarClasificados()">CLASIFICADOS</button>  
+    
 </div>
-
+<div id="secClasificados" style="display:none">
+<b>📋 CLASIFICADOS</b><br><br>
+<input id="cl-titulo" placeholder="Título del clasificado">
+<textarea id="cl-texto" placeholder="Texto del clasificado"></textarea>
+<input type="file" id="cl-foto">
+<br><label><input type="checkbox" id="cl-album"> También en Álbum</label>
+<br><br><button onclick="publicarClasificado()">PUBLICAR CLASIFICADO</button>
+</div>
 <div id="secVideo" style="display:none;border:1px solid #000;padding:10px;margin-top:10px">
 <b>🎥 VIDEO</b><br><br>
 <input id="vtitulo" placeholder="Título del video">
@@ -207,6 +216,27 @@ async function borrarAlbum(i){
   let r2=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{method:"PUT",headers:{Authorization:"token "+token,"Content-Type":"application/json"},body:JSON.stringify({message:"Borrar album",content:contenido,branch:"main",sha:sha})});
   if(r2.ok){alert("Borrado");cargarAlbumes();}
 }
+  function mostrarClasificados(){
+  document.querySelectorAll('div[id^="sec"]').forEach(d=>d.style.display='none');
+  document.getElementById('secClasificados').style.display='block';
+}
+async function publicarClasificado(){
+  let t=document.getElementById('token').value;
+  let titulo=document.getElementById('cl-titulo').value;
+  let texto=document.getElementById('cl-texto').value;
+  if(!t||!titulo||!texto){alert('Falta token, título o texto');return;}
+  let foto=''; let ar=document.getElementById('cl-foto').files[0];
+  if(ar){ foto=await achicarFoto(ar); }
+  let urlAlbum=borrarAlbum.toString().match(/https:[^"]+/)[0];
+  let url=urlAlbum.replace('album.json','clasificados.json');
+  let r=await fetch(url,{headers:{'Authorization':'token '+t}});
+  let sha=''; let lista=[];
+  if(r.ok){ let j=await r.json(); sha=j.sha; lista=JSON.parse(decodeURIComponent(escape(atob(j.content)))); }
+  lista.unshift({titulo:titulo, cat:'Avisos Clasificados', texto:texto, foto:foto, fecha:new Date().toISOString()});
+  let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista))));
+  await fetch(url,{method:'PUT',headers:{'Authorization':'token '+t},body:JSON.stringify({message:'Clasificado',content:contenido,sha:sha})});
+  alert('Listo, clasificado guardado');
+                                                                                          }
 </script>
 </body>
   </html>
