@@ -1,5 +1,12 @@
 [
   {
+    "titulo": "Prueba noticias con fotos",
+    "cat": "Locales",
+    "texto": "Plaza de reconquista",
+    "foto": "",
+    "fecha": "5/12/2026, 12:17:37"
+  },
+  {
     "titulo": "Foto del campo",
     "cat": "Locales",
     "texto": "Foto del campo sur oeste de reconquista",
