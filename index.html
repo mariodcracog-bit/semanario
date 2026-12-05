@@ -69,12 +69,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:16px}
 <div class="pub"><b>🚗 TALLER / GOMERÍA</b><span>Tu anuncio acá<br>Atención todos los días</span></div>
 </div></div>
 
-<div class="card" id="clasificados"><h2>📋 Avisos Clasificados</h2><div class="grid">
-<div class="clasi"><b>🚗 VENDO AUTO</b><p>Auto en buen estado, papeles al día.</p><small>📞 Contacto: a completar</small></div>
-<div class="clasi"><b>🏠 ALQUILO CASA</b><p>Casa en Reconquista, 2 dormitorios, patio.</p><small>📞 Contacto: a completar</small></div>
-<div class="clasi"><b>🔧 OFREZCO TRABAJO</b><p>Se necesita ayudante, con o sin experiencia. Presentarse con DNI.</p><small>📞 Contacto: a completar</small></div>
-<div class="clasi"><b>📱 VENDO CELULAR</b><p>Celular liberado, con cargador y funda. Poco uso.</p><small>📞 Contacto: a completar</small></div>
-</div></div>
+<div class="card" id="clasificados"><h2>📋 Avisos Clasificados</h2><div id="lista-clasificados"></div></div>
 <div class="card" id="videos"><h2>🎥 Videos</h2>
 <div class="noticia"><h3>▶️ Video de la semana</h3><p>Acá va el video destacado de Reconquista.</p></div>
 <div class="noticia"><h3>▶️ Otro video</h3><p>Acá podés poner otro video.</p></div>
@@ -117,7 +112,11 @@ fetch('noticias.json?t='+Date.now()).then(r=>r.json()).then(notas=>{
   let titulos = document.querySelectorAll('h2');
   for(let t of titulos){ if(t.textContent.includes('Noticias de Hoy')){ t.insertAdjacentHTML('afterend', html); break; } }
 }).catch(e=>{});
-</script>
+fetch('clasificados.json?t='+Date.now()).then(r=>r.json()).then(list=>{
+let el=document.getElementById('lista-clasificados');
+if(!el||!list.length)return;
+el.innerHTML=list.map(c=>'<div class="clasi"><b>'+(c.titulo||'')+'</b><p>'+(c.texto||'')+'</p>'+(c.contacto?'<small>📞 Contacto: '+c.contacto+'</small>':'')+'</div>').join('');
+}).catch(e=>{});</script>
 
 
 
