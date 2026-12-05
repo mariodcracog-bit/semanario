@@ -227,8 +227,7 @@ async function publicarClasificado(){
   if(!t||!titulo||!texto){alert('Falta token, título o texto');return;}
   let foto=''; let ar=document.getElementById('cl-foto').files[0];
   if(ar){ foto=await achicarFoto(ar); }
-  let urlAlbum=borrarAlbum.toString().match(/https:[^"]+/)[0];
-  let url=urlAlbum.replace('album.json','clasificados.json');
+  let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/clasificados.json';
   let r=await fetch(url,{headers:{'Authorization':'token '+t}});
   let sha=''; let lista=[];
   if(r.ok){ let j=await r.json(); sha=j.sha; lista=JSON.parse(decodeURIComponent(escape(atob(j.content)))); }
