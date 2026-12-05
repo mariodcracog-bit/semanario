@@ -112,7 +112,7 @@ fetch('noticias.json?t='+Date.now()).then(r=>r.json()).then(notas=>{
   if(!notas || !notas.length) return;
   let html = '';
   notas.forEach(n=>{
-    html += '<div style="border-top:1px solid #ddd;padding:14px 0"><h2 style="margin:0">'+n.titulo+'</h2><p style="margin:8px 0">'+n.texto+'</p><small>'+(n.cat||'')+' - '+(n.fecha||'')+'</small></div>';
+    html += '<div style="border-top:1px solid #ddd;padding:14px 0"><h2 style="margin:0">'+n.titulo+'</h2><p style="margin:8px 0">'+(n.foto?'<img src="'+n.foto+'" style="width:100%;border-radius:8px;margin:8px 0">':'')+n.texto+'</p><small>'+(n.cat||'')+' - '+(n.fecha||'')+'</small></div>';
   });
   let titulos = document.querySelectorAll('h2');
   for(let t of titulos){ if(t.textContent.includes('Noticias de Hoy')){ t.insertAdjacentHTML('afterend', html); break; } }
