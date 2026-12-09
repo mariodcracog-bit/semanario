@@ -266,5 +266,43 @@ async function borrarClasificado(i){
   if(r2.ok){alert('Borrado');cargarClasificados();}
     }
 </script>
+  <!-- PUBLICIDAD LOCAL -->
+<div id="secPubli" style="display:none">
+<b>PUBLICIDAD LOCAL</b><br><br>
+<input id="pub-negocio" placeholder="Nombre del negocio"><br>
+<input id="pub-foto" placeholder="Link de la foto"><br>
+<input id="pub-wsp" placeholder="WhatsApp del negocio"><br>
+<button onclick="agregarPubli()">Agregar publicidad</button>
+<div id="listaPubli"></div>
+</div>
+<script>
+let btn=document.createElement('button');
+btn.innerText='Publicidad Local';
+btn.onclick=function(){
+document.getElementById('secClasificados').style.display='none';
+document.getElementById('secPubli').style.display='block';
+};
+document.body.insertBefore(btn,document.getElementById('secClasificados'));
+function agregarPubli(){
+let n=document.getElementById('pub-negocio').value;
+let f=document.getElementById('pub-foto').value;
+let w=document.getElementById('pub-wsp').value;
+let l=JSON.parse(localStorage.getItem('publis')||'[]');
+l.push({n,f,w});
+localStorage.setItem('publis',JSON.stringify(l));
+verPubli();
+}
+function verPubli(){
+let l=JSON.parse(localStorage.getItem('publis')||'[]');
+document.getElementById('listaPubli').innerHTML=l.map((p,i)=>'<div><b>'+p.n+'</b><br><img src="'+p.f+'" width="120"><br><a href="https://wa.me/'+p.w+'">WhatsApp</a> <button onclick="borrarPubli('+i+')">Borrar</button></div><hr>').join('');
+}
+function borrarPubli(i){
+let l=JSON.parse(localStorage.getItem('publis')||'[]');
+l.splice(i,1);
+localStorage.setItem('publis',JSON.stringify(l));
+verPubli();
+}
+verPubli();
+</script>
 </body>
   </html>
