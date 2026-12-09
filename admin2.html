@@ -75,7 +75,7 @@ async function publicar(){
 let t=document.getElementById('token').value.trim();
 let titulo=document.getElementById('titulo').value.trim();
 let texto=document.getElementById('texto').value.trim();
-let cat=document.getElementById('cat').value;
+let cat='Locales';
 if(!t||!titulo||!texto){document.getElementById('msg').innerText='Falta token, título o texto';return;}
 document.getElementById('msg').innerText='Publicando... esperá';
 let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/noticias.json';
