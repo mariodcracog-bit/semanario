@@ -264,6 +264,23 @@ async function borrarClasificado(i){
   if(r2.ok){alert('Borrado');cargarClasificados();}
     }
 </script>
+ <!-- NOTICIAS -->
+<div id="secNoticias" style="display:none">
+<b>NOTICIAS</b><br><br>
+<input id="not-titulo" placeholder="Titulo"><br>
+<select id="not-cat">
+<option>Locales</option>
+<option>Nacionales</option>
+<option>Regionales</option>
+<option>Internacionales</option>
+<option>Deportes</option>
+<option>Policiales</option>
+</select><br>
+<textarea id="not-texto" placeholder="Texto"></textarea><br>
+<input id="not-foto" placeholder="Link foto"><br>
+<button onclick="agregarNoticia()">PUBLICAR NOTICIA</button>
+<div id="listaNoticias"></div>
+</div>
   <!-- PUBLICIDAD LOCAL -->
 <div id="secPubli" style="display:none">
 <b>PUBLICIDAD LOCAL</b><br><br>
