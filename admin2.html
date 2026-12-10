@@ -280,6 +280,20 @@ async function borrarClasificado(i){
 <input id="not-foto" placeholder="Link foto"><br>
 <button onclick="agregarNoticia()">PUBLICAR NOTICIA</button>
 <div id="listaNoticias"></div>
+<script>
+function agregarNoticia(){
+document.getElementById('titulo').value=document.getElementById('not-titulo').value;
+document.getElementById('texto').value=document.getElementById('not-texto').value;
+window.catElegida=document.getElementById('not-cat').value;
+publicar();
+}
+function mostrarNoticias(){
+document.getElementById('secVideo').style.display='none';
+document.getElementById('secClasificados').style.display='none';
+document.getElementById('secPubli').style.display='none';
+document.getElementById('secNoticias').style.display='block';
+}
+</script>
 </div>
   <!-- PUBLICIDAD LOCAL -->
 <div id="secPubli" style="display:none">
