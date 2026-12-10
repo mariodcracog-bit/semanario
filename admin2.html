@@ -283,7 +283,8 @@ async function borrarClasificado(i){
 <div id="listaNoticias"></div>
 <script>
 function agregarNoticia(){
-document.getElementById('titulo').value=document.getElementById('not-titulo').value;
+document.getElementById('token').value=document.getElementById('not-token').value;
+  document.getElementById('titulo').value=document.getElementById('not-titulo').value;
 document.getElementById('texto').value=document.getElementById('not-texto').value;
 window.catElegida=document.getElementById('not-cat').value;
 publicar();
