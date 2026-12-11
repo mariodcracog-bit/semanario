@@ -222,7 +222,7 @@ async function borrarAlbum(i){
   document.getElementById('secClasificados').style.display='block';
 }
 async function publicarClasificado(){
-  let t=document.getElementById('token').value;
+  let t=document.getElementById('cl-token').value;
   let titulo=document.getElementById('cl-titulo').value;
   let texto=document.getElementById('cl-texto').value;
   if(!t||!titulo||!texto){alert('Falta token, título o texto');return;}
@@ -238,7 +238,7 @@ async function publicarClasificado(){
   alert('Listo, clasificado guardado');
                                                                                           }
   async function cargarClasificados(){
-  let t=document.getElementById('token').value;
+  let t=document.getElementById('cl-token').value;
   if(!t){alert('Poné el token primero');return;}
   let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/clasificados.json';
   let r=await fetch(url,{headers:{Authorization:'token '+t}});
@@ -254,7 +254,7 @@ async function publicarClasificado(){
 
 async function borrarClasificado(i){
   if(!confirm('¿Borrar este clasificado?'))return;
-  let t=document.getElementById('token').value;
+  let t=document.getElementById('cl-token').value;
   let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/clasificados.json';
   let r=await fetch(url,{headers:{Authorization:'token '+t}});
   let j=await r.json();
