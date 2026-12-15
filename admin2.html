@@ -247,7 +247,7 @@ async function publicarClasificado(){
   let lista=JSON.parse(decodeURIComponent(escape(atob(j.content))));
   let h='';
   for(let i=0;i<lista.length;i++){
-    h+='<div style="border:1px solid #ccc;padding:10px;margin:8px 0"><b>'+lista[i].titulo+'</b><br>'+(lista[i].texto||'')+'<br><button onclick="borrarClasificado('+i+')" style="background:red">🗑️ BORRAR ESTE</button></div>';
+    h+='<div style="border:1px solid #ccc;padding:10px;margin:8px 0"><b>'+lista[i].titulo+'</b><br>'+(lista[i].texto||'')+(lista[i].foto?'<br><img src="'+lista[i].foto+'" style="width:100%">':'')+'<br><button onclick="borrarClasificado('+i+')" style="background:red">🗑️ BORRAR ESTE</button></div>';
   }
   document.getElementById('listaClasificados').innerHTML=h||'No hay clasificados';
 }
