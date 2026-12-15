@@ -112,7 +112,7 @@ fetch('noticias.json?t='+Date.now()).then(r=>r.json()).then(notas=>{
 fetch('clasificados.json?t='+Date.now()).then(r=>r.json()).then(list=>{
 let el=document.getElementById('lista-clasificados');
 if(!el||!list.length)return;
-el.innerHTML=list.map(c=>'<div class="clasi"><b>'+(c.titulo||'')+'</b><p>'+(c.texto||'')+'</p>'+(c.contacto?'<small>📞 Contacto: '+c.contacto+'</small>':'')+'</div>').join('');
+el.innerHTML=list.map(c=>'<div class="clasi"><b>'+(c.titulo||'')+'</b><p>'+(c.texto||'')+(c.foto?'<br><img src="'+c.foto+'" style="width:100%">':'')+'</p>'+(c.contacto?'<small>📞 Contacto: '+c.contacto+'</small>':'')+'</div>').join('');
 }).catch(e=>{});</script>
 
 
