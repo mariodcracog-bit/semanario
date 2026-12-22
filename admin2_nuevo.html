@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Semanario</title>
+<style>
+body{background:#fff;font-family:Arial;padding:15px;max-width:600px;margin:auto}
+input,select,textarea{width:100%;padding:10px;margin:5px 0 12px;box-sizing:border-box}
+button{background:#111;color:white;border:0;padding:12px;width:100%;font-size:17px;border-radius:8px}
+#msg{margin-top:12px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Admin Semanario</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button onclick="mostrarVideo()">🎥 VIDEO</button>
+<button onclick="mostrarNoticias()">📰 NOTICIAS</button>
+<button onclick="cambiarIdioma()">🌐 IDIOMA: ESPAÑOL / ENGLISH</button>
+<button onclick="mostrarClasificados()" style="margin-bottom:12px">CLASIFICADOS</button>
+<button onclick="mostrarPubli()">PUBLICIDAD LOCAL</button>
+</div>
+
+<div id="secClasificados" style="display:none">
+<b>📋 CLASIFICADOS</b><br><br>
+<input id="cl-token" placeholder="TOKEN"><br>
+<input id="cl-titulo" placeholder="Título del clasificado">
+<textarea id="cl-texto" placeholder="Texto del clasificado"></textarea>
+<input type="file" id="cl-foto">
+<br><label><input type="checkbox" id="cl-album"> También en Álbum</label>
+<br><br><button onclick="publicarClasificado()">PUBLICAR CLASIFICADO</button>
+<br><br><button onclick="cargarClasificados()">CARGAR CLASIFICADOS PARA BORRAR</button>
+<div id="listaClasificados"></div>
+</div>
+
+<div id="secVideo" style="display:none;border:1px solid #000;padding:10px;margin-top:10px">
+<b>🎥 VIDEO</b><br><br>
+<input id="vtitulo" placeholder="Título del video">
+<input id="vlink" placeholder="Pegá acá el link de YouTube">
+<textarea id="vtexto" placeholder="Descripción del video"></textarea>
+<button onclick="publicarVideo()">PUBLICAR VIDEO</button>
+<div id="listaVideos"></div>
+</div>
+
+<div id="secNoticias" style="display:none">
+<b>NOTICIAS</b><br><br>
+<input id="not-token" placeholder="TOKEN"><br>
+<input id="not-titulo" placeholder="Titulo"><br>
+<select id="not-cat">
+<option>Locales</option><option>Nacionales</option><option>Regionales</option><option>Internacionales</option><option>Deportes</option><option>Policiales</option>
+</select><br>
+<textarea id="not-texto" placeholder="Texto"></textarea><br>
+<input id="not-foto" placeholder="Link foto (opcional)"><br>
+<button onclick="agregarNoticia()">PUBLICAR NOTICIA</button>
+<div id="listaNoticias"></div>
+</div>
+
+<div id="secPubli" style="display:none">
+<b>PUBLICIDAD LOCAL</b><br><br>
+<input id="pub-negocio" placeholder="Nombre del negocio"><br>
+<input id="pub-foto" placeholder="Link de la foto"><br>
+<input id="pub-wsp" placeholder="WhatsApp del negocio"><br>
+<button onclick="agregarPubli()">Agregar publicidad</button>
+<div id="listaPubli"></div>
+</div>
+
+<script>
+let idiomaEs=true;
+function cambiarIdioma(){
+  idiomaEs=!idiomaEs;
+  document.documentElement.lang = idiomaEs ? 'es' : 'en';
+  document.querySelector('h1').innerText = idiomaEs ? 'Admin Semanario' : 'Semanario Admin';
+  alert(idiomaEs ? 'Idioma: ESPAÑOL' : 'Language: ENGLISH');
+}
+function ocultarTodo(){
+  document.querySelectorAll('div[id^="sec"]').forEach(d=>d.style.display='none');
+}
+function mostrarVideo(){ ocultarTodo(); document.getElementById('secVideo').style.display='block'; }
+function mostrarNoticias(){ ocultarTodo(); document.getElementById('secNoticias').style.display='block'; }
+function mostrarClasificados(){ ocultarTodo(); document.getElementById('secClasificados').style.display='block'; }
+function mostrarPubli(){ ocultarTodo(); document.getElementById('secPubli').style.display='block'; }
+function publicarVideo(){
+  let t=document.getElementById('vtitulo').value;
+  let l=document.getElementById('vlink').value;
+  if(!t||!l){ alert('Falta título o link'); return; }
+  alert('Video listo para publicar: '+t);
+}
+function achicarFoto(file){
+  return new Promise(function(res){
+    let reader=new FileReader();
+    reader.onload=function(e){
+      let img=new Image();
+      img.onload=function(){
+        let max=800; let w=img.width, h=img.height;
+        if(w>max){ h=h*max/w; w=max; }
+        if(h>max){ w=w*max/h; h=max; }
+        let canvas=document.createElement('canvas');
+        canvas.width=w; canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        res(canvas.toDataURL('image/jpeg',0.7));
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function leerJson(j){ return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))))); }
+</script>
+
+<label>TOKEN (tu código ghp_ - no queda guardado en el archivo)</label>
+<input id="token" type="password" placeholder="Pegá acá tu token">
+<label>Título</label>
+<input id="titulo">
+<label>Texto</label>
+<textarea id="texto" rows="6"></textarea>
+<input type="file" id="fotoNoticia" accept="image/*">
+<button onclick="publicar()">PUBLICAR EN LA PÁGINA</button>
+<div id="msg"></div>
+
+<script>
+async function publicar(){
+  let t=document.getElementById('token').value.trim();
+  let titulo=document.getElementById('titulo').value.trim();
+  let texto=document.getElementById('texto').value.trim();
+  let cat=window.catElegida || 'Locales';
+  if(!t||!titulo||!texto){document.getElementById('msg').innerText='Falta token, título o texto';return;}
+  document.getElementById('msg').innerText='Publicando... esperá';
+  try{
+    let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/noticias.json';
+    let r=await fetch(url,{headers:{Authorization:'Bearer '+t}});
+    let sha=''; let lista=[];
+    if(r.ok){let j=await r.json(); sha=j.sha; lista=leerJson(j);}
+    else if(r.status!==404){ let e=await r.json().catch(()=>({})); document.getElementById('msg').innerText='Error al leer: '+(e.message||r.status)+' - Revisá el token'; return; }
+    let foto=window.fotoLink || '';
+    let ar=document.getElementById('fotoNoticia').files[0];
+    if(ar){ foto=await achicarFoto(ar); }
+    lista.unshift({titulo:titulo,cat:cat,texto:texto,foto:foto,fecha:new Date().toLocaleString('es-AR')});
+    let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista,null,2))));
+    let r2=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'Nueva noticia',content:contenido,sha:sha||undefined})});
+    if(r2.ok){document.getElementById('msg').innerText='¡LISTO! Ya quedó guardado en la página.';}
+    else{ let e=await r2.json().catch(()=>({})); document.getElementById('msg').innerText='Error GitHub ('+r2.status+'): '+(e.message||'Revisá token'); }
+  }catch(err){ document.getElementById('msg').innerText='Error: '+err.message; }
+}
+</script>
+
+<hr>
+<h2>PARA BORRAR</h2>
+<button onclick="cargar()">Cargar noticias</button>
+<div id="lista">Tocá Cargar noticias</div>
+<script>
+async function cargar(){
+  let t=document.getElementById('token').value.trim();
+  if(!t){document.getElementById('lista').innerHTML='Falta token';return;}
+  document.getElementById('lista').innerHTML='Cargando...';
+  try{
+    let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/noticias.json';
+    let r=await fetch(url,{headers:{'Authorization':'token '+t}});
+    if(!r.ok){ let e=await r.json().catch(()=>({})); document.getElementById('lista').innerHTML='Error ('+r.status+'): '+(e.message||'Revisá el token'); return; }
+    let j=await r.json();
+    let lista=leerJson(j);
+    let h='';
+    for(let i=0;i<lista.length;i++){h+='<div><b>'+lista[i].titulo+'</b> <button onclick="borrar('+i+')">Borrar</button></div><hr>';}
+    if(!h)h='No hay noticias';
+    document.getElementById('lista').innerHTML=h;
+  }catch(e){ document.getElementById('lista').innerHTML='Error: '+e.message; }
+}
+async function borrar(i){
+  let t=document.getElementById('token').value.trim();
+  let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/noticias.json';
+  try{
+    let r=await fetch(url,{headers:{'Authorization':'token '+t}});
+    if(!r.ok){alert('Error al leer ('+r.status+')');return;}
+    let j=await r.json();
+    let lista=leerJson(j);
+    lista.splice(i,1);
+    let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista,null,2))));
+    await fetch(url,{method:'PUT',headers:{'Authorization':'token '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'Borrar noticia',content:contenido,sha:j.sha})});
+    alert('Borrado'); cargar();
+  }catch(e){ alert('Error: '+e.message); }
+}
+</script>
+
+<div style="max-width:800px;margin:25px auto 5px;background:#111;color:white;padding:12px;text-align:center;border-radius:8px;font-weight:bold">📷 ÁLBUM DE FOTOS - Usa el mismo token de arriba</div>
+<div style="max-width:800px;margin:15px auto;background:white;padding:15px;border-radius:8px">
+<input id="tituloAlbum" placeholder="Título del álbum" style="width:100%;padding:10px;margin:6px 0">
+<textarea id="textoAlbum" placeholder="Texto del álbum" style="width:100%;padding:10px;margin:6px 0"></textarea>
+<input type="file" id="fotosInput" accept="image/*" multiple>
+<p id="avisoFotos" style="color:green"></p>
+<div id="vistaFotos" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+<button onclick="publicarAlbum()" style="width:100%;background:#b91c1c;color:white;padding:14px;font-weight:bold;border:none;border-radius:8px;margin-top:8px">PUBLICAR ÁLBUM</button>
+<button onclick="cargarAlbumes()" style="width:100%;background:#111;color:white;padding:12px;font-weight:bold;border:none;border-radius:8px;margin-top:8px">CARGAR ÁLBUMES</button>
+<p id="msgAlbum" style="font-weight:bold"></p>
+</div>
+<div id="listaAlbumes"></div>
+
+<script>
+let fotosBase64=[];
+document.getElementById('fotosInput').addEventListener('change',async function(e){
+  fotosBase64=[];
+  document.getElementById('avisoFotos').innerText="Achicando fotos... esperá";
+  let archivos=[...e.target.files];
+  for(let f of archivos){ let chica=await achicarFoto(f); fotosBase64.push(chica); }
+  document.getElementById('avisoFotos').innerText="✅ "+fotosBase64.length+" fotos listas (achicadas)";
+  document.getElementById('vistaFotos').innerHTML=fotosBase64.map(f=>`<img src="${f}" style="width:100%;height:120px;object-fit:cover">`).join('');
+});
+async function publicarAlbum(){
+  let titulo=document.getElementById('tituloAlbum').value.trim();
+  let texto=document.getElementById('textoAlbum').value.trim();
+  let token=document.getElementById('token').value.trim();
+  if(!token){alert("Poné el token de arriba");return;}
+  if(!titulo){alert("Poné el título");return;}
+  if(!fotosBase64.length){alert("Elegí al menos 1 foto");return;}
+  document.getElementById('msgAlbum').innerText="Publicando álbum... esperá";
+  try{
+    let url="https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json";
+    let res=await fetch(url,{headers:{Authorization:"token "+token}});
+    let datos=[],sha=null;
+    if(res.ok){let j=await res.json();try{datos=leerJson(j);}catch(e){datos=[];} sha=j.sha;}
+    datos.unshift({titulo:titulo,texto:texto,fotos:fotosBase64,fecha:new Date().toLocaleDateString('es-AR')});
+    let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(datos))));
+    let body={message:"Album",content:contenido,branch:"main"}; if(sha)body.sha=sha;
+    let r2=await fetch(url,{method:"PUT",headers:{Authorization:"token "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(r2.ok){document.getElementById('msgAlbum').innerText="¡ÁLBUM PUBLICADO!"; alert("Álbum publicado"); cargarAlbumes();}
+    else{ let err=await r2.json().catch(()=>({})); document.getElementById('msgAlbum').innerText="Error: "+(err.message||"foto muy grande, probá con 1 sola foto"); alert("Error: "+(err.message||"foto muy grande, probá con 1 sola foto")); }
+  }catch(e){ document.getElementById('msgAlbum').innerText="Error: "+e.message; alert("Error: "+e.message); }
+}
+async function cargarAlbumes(){
+  let token=document.getElementById('token').value.trim();
+  let res=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{headers:{Authorization:"token "+token}});
+  if(res.status==404){document.getElementById('listaAlbumes').innerHTML="No hay álbumes";return;}
+  if(!res.ok){document.getElementById('listaAlbumes').innerHTML="Error: revisá el token";return;}
+  let j=await res.json(); let datos=leerJson(j);
+  document.getElementById('listaAlbumes').innerHTML=datos.map((a,i)=>`<div style="background:white;max-width:800px;margin:12px auto;padding:15px;border-radius:8px"><h2>${a.titulo}</h2><p>${a.texto||''}</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${a.fotos.map(f=>`<img src="${f}" style="width:100%;height:120px;object-fit:cover">`).join('')}</div><button onclick="borrarAlbum(${i})" style="background:#dc2626;color:white;border:none;padding:8px 12px;border-radius:6px;margin-top:8px">Borrar</button></div>`).join('');
+}
+async function borrarAlbum(i){
+  if(!confirm("¿Borrar este álbum?"))return;
+  let token=document.getElementById('token').value.trim();
+  let res=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{headers:{Authorization:"token "+token}});
+  let j=await res.json(); let datos=leerJson(j); let sha=j.sha;
+  datos.splice(i,1);
+  let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(datos))));
+  let r2=await fetch("https://api.github.com/repos/mariodcracog-bit/semanario/contents/fotos.json",{method:"PUT",headers:{Authorization:"token "+token,"Content-Type":"application/json"},body:JSON.stringify({message:"Borrar album",content:contenido,branch:"main",sha:sha})});
+  if(r2.ok){alert("Borrado");cargarAlbumes();}
+}
+async function publicarClasificado(){
+  let t=document.getElementById('cl-token').value;
+  let titulo=document.getElementById('cl-titulo').value;
+  let texto=document.getElementById('cl-texto').value;
+  if(!t||!titulo||!texto){alert('Falta token, título o texto');return;}
+  let foto=''; let ar=document.getElementById('cl-foto').files[0];
+  if(ar){ foto=await achicarFoto(ar); }
+  let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/clasificados.json';
+  let r=await fetch(url,{headers:{'Authorization':'token '+t}});
+  let sha=''; let lista=[];
+  if(r.ok){ let j=await r.json(); sha=j.sha; lista=leerJson(j); }
+  lista.unshift({titulo:titulo, cat:'Avisos Clasificados', texto:texto, foto:foto, fecha:new Date().toISOString()});
+  let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista))));
+  let r2=await fetch(url,{method:'PUT',headers:{'Authorization':'token '+t},body:JSON.stringify({message:'Clasificado',content:contenido,sha:sha})});
+  if(r2.ok) alert('Listo, clasificado guardado'); else alert('Error al guardar clasificado');
+}
+async function cargarClasificados(){
+  let t=document.getElementById('cl-token').value;
+  if(!t){alert('Poné el token primero');return;}
+  let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/clasificados.json';
+  let r=await fetch(url,{headers:{Authorization:'token '+t}});
+  if(!r.ok){document.getElementById('listaClasificados').innerHTML='No hay clasificados';return;}
+  let j=await r.json();
+  let lista=leerJson(j);
+  let h='';
+  for(let i=0;i<lista.length;i++){
+    h+='<div style="border:1px solid #ccc;padding:10px;margin:8px 0"><b>'+lista[i].titulo+'</b><br>'+(lista[i].texto||'')+(lista[i].foto?'<br><img src="'+lista[i].foto+'" style="width:100%">':'')+'<br><button onclick="borrarClasificado('+i+')" style="background:red">🗑️ BORRAR ESTE</button></div>';
+  }
+  document.getElementById('listaClasificados').innerHTML=h||'No hay clasificados';
+}
+async function borrarClasificado(i){
+  if(!confirm('¿Borrar este clasificado?'))return;
+  let t=document.getElementById('cl-token').value;
+  let url='https://api.github.com/repos/mariodcracog-bit/semanario/contents/clasificados.json';
+  let r=await fetch(url,{headers:{'Authorization':'token '+t}});
+  let j=await r.json();
+  let lista=leerJson(j);
+  lista.splice(i,1);
+  let contenido=btoa(unescape(encodeURIComponent(JSON.stringify(lista))));
+  let r2=await fetch(url,{method:'PUT',headers:{'Authorization':'token '+t,'Content-Type':'application/json'},body:JSON.stringify({message:'Borrar clasificado',content:contenido,sha:j.sha})});
+  if(r2.ok){alert('Borrado');cargarClasificados();}
+}
+function agregarNoticia(){
+  document.getElementById('token').value=document.getElementById('not-token').value;
+  document.getElementById('titulo').value=document.getElementById('not-titulo').value;
+  document.getElementById('texto').value=document.getElementById('not-texto').value;
+  window.catElegida=document.getElementById('not-cat').value;
+  window.fotoLink=document.getElementById('not-foto').value.trim();
+  publicar();
+}
+function agregarPubli(){
+  let n=document.getElementById('pub-negocio').value;
+  let f=document.getElementById('pub-foto').value;
+  let w=document.getElementById('pub-wsp').value;
+  let l=JSON.parse(localStorage.getItem('publis')||'[]');
+  l.push({n,f,w});
+  localStorage.setItem('publis',JSON.stringify(l));
+  verPubli();
+}
+function verPubli(){
+  let l=JSON.parse(localStorage.getItem('publis')||'[]');
+  document.getElementById('listaPubli').innerHTML=l.map((p,i)=>'<div><b>'+p.n+'</b><br><img src="'+p.f+'" width="120"><br><a href="https://wa.me/'+p.w+'">WhatsApp</a> <button onclick="borrarPubli('+i+')">Borrar</button></div><hr>').join('');
+}
+function borrarPubli(i){
+  let l=JSON.parse(localStorage.getItem('publis')||'[]');
+  l.splice(i,1);
+  localStorage.setItem('publis',JSON.stringify(l));
+  verPubli();
+}
+verPubli();
+</script>
+</body>
+</html>
