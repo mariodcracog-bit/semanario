@@ -58,7 +58,7 @@ button{background:#111;color:white;border:0;padding:12px;width:100%;font-size:17
 <div id="secPubli" style="display:none">
 <b>PUBLICIDAD LOCAL</b><br><br>
 <input id="pub-negocio" placeholder="Nombre del negocio"><br>
-<input id="pub-foto" placeholder="Link de la foto"><br>
+<input id="pub-foto" type="file" accept="image/*"><br>
 <input id="pub-snap" placeholder="Snapchat del negocio"><br>
 <button onclick="agregarPubli()">Agregar publicidad</button>
 <div id="listaPubli"></div>
@@ -292,14 +292,16 @@ function agregarNoticia(){
   window.fotoLink=document.getElementById('not-foto').value.trim();
   publicar();
 }
-function agregarPubli(){
-  let n=document.getElementById('pub-negocio').value;
-  let f=document.getElementById('pub-foto').value;
-  let w=document.getElementById('pub-snap').value;
-  let l=JSON.parse(localStorage.getItem('publis')||'[]');
-  l.push({n,f,w});
-  localStorage.setItem('publis',JSON.stringify(l));
-  verPubli();
+async function agregarPubli(){
+let n=document.getElementById('pub-negocio').value;
+let w=document.getElementById('pub-snap').value;
+let ar=document.getElementById('pub-foto');
+let f='';
+if(ar && ar.files[0]){f=await achicarFoto(ar.files[0]);}
+let l=JSON.parse(localStorage.getItem('publis')||'[]');
+l.push({n,f,w});
+localStorage.setItem('publis',JSON.stringify(l));
+verPubli();
 }
 function verPubli(){
   let l=JSON.parse(localStorage.getItem('publis')||'[]');
