@@ -59,7 +59,7 @@ button{background:#111;color:white;border:0;padding:12px;width:100%;font-size:17
 <b>PUBLICIDAD LOCAL</b><br><br>
 <input id="pub-negocio" placeholder="Nombre del negocio"><br>
 <input id="pub-foto" placeholder="Link de la foto"><br>
-<input id="pub-wsp" placeholder="WhatsApp del negocio"><br>
+<input id="pub-snap" placeholder="Snapchat del negocio"><br>
 <button onclick="agregarPubli()">Agregar publicidad</button>
 <div id="listaPubli"></div>
 </div>
@@ -295,7 +295,7 @@ function agregarNoticia(){
 function agregarPubli(){
   let n=document.getElementById('pub-negocio').value;
   let f=document.getElementById('pub-foto').value;
-  let w=document.getElementById('pub-wsp').value;
+  let w=document.getElementById('pub-snap').value;
   let l=JSON.parse(localStorage.getItem('publis')||'[]');
   l.push({n,f,w});
   localStorage.setItem('publis',JSON.stringify(l));
