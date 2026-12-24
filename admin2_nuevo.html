@@ -305,7 +305,7 @@ verPubli();
 }
 function verPubli(){
   let l=JSON.parse(localStorage.getItem('publis')||'[]');
-  document.getElementById('listaPubli').innerHTML=l.map((p,i)=>'<div><b>'+p.n+'</b><br><img src="'+p.f+'" width="120"><br><a href="https://wa.me/'+p.w+'">WhatsApp</a> <button onclick="borrarPubli('+i+')">Borrar</button></div><hr>').join('');
+  document.getElementById('listaPubli').innerHTML=l.map((p,i)=>'<div><b>'+p.n+'</b><br><img src="'+p.f+'" width="120"><br><a href="https://www.snapchat.com/add/'+p.w+'">Snapchat</a> <button onclick="borrarPubli('+i+')">Borrar</button></div><hr>').join('');
 }
 function borrarPubli(i){
   let l=JSON.parse(localStorage.getItem('publis')||'[]');
