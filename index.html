@@ -61,7 +61,7 @@ footer{text-align:center;color:#777;font-size:12px;padding:16px}
 <div class="noticia"><h3>Otros deportes</h3><p>Básquet, vóley y atletismo local con actividad en toda la región.</p></div>
 </div>
 
-<div class="card" id="publicidad"><h2>📢 Publicidad Local</h2><div class="grid">
+<div class="card" id="publicidad"><h2>📢 Publicidad Local</h2><div class="grid" id="lista-publi">
 
 </div></div>
 
@@ -112,7 +112,7 @@ fetch('clasificados.json?t='+Date.now()).then(r=>r.json()).then(list=>{
 let el=document.getElementById('lista-clasificados');
 if(!el||!list.length)return;
 el.innerHTML=list.map(c=>'<div class="clasi"><b>'+(c.titulo||'')+'</b><p>'+(c.texto||'')+(c.foto?'<br><img src="'+c.foto+'" style="width:100%">':'')+'</p>'+(c.contacto?'<small>📞 Contacto: '+c.contacto+'</small>':'')+'</div>').join('');
-}).catch(e=>{});</script>
+}).catch(e=>{});fetch('publis.json?t='+Date.now()).then(r=>r.json()).then(list=>{let el=document.getElementById('lista-publi');if(!el||!list.length)return;el.innerHTML=list.map(p=>'<div class="noticia"><h3>'+(p.nombre||p.titulo||'')+'</h3><p>'+(p.texto||p.descripcion||p.desc||'')+'</p><p>'+(p.snap||p.snapchat||'')+'</p></div>').join('');}).catch(e=>{let list=JSON.parse(localStorage.getItem('publis')||'[]');let el=document.getElementById('lista-publi');if(!el||!list.length)return;el.innerHTML=list.map(p=>'<div class="noticia"><h3>'+(p.nombre||p.titulo||'')+'</h3><p>'+(p.texto||p.descripcion||p.desc||'')+'</p><p>'+(p.snap||p.snapchat||'')+'</p></div>').join('');});</script>
 
 
 
